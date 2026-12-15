@@ -73,6 +73,27 @@ describe('image-crop', function () {
       }
     }
 
+    it('resizes relative to the image when slotted inputs are visible above it', async function () {
+      const ce = document.querySelector('image-crop')
+      ce.style.width = '120px'
+      const image = ce.shadowRoot.querySelector('img')
+      const loaded = new Promise(resolve => image.addEventListener('load', resolve, {once: true}))
+      ce.src = 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120"/>'
+      await loaded
+
+      const rect = image.getBoundingClientRect()
+      assert.isAbove(rect.top, ce.getBoundingClientRect().top)
+      const handle = ce.shadowRoot.querySelector('[data-direction="se"]')
+      const mouse = (type, offset) =>
+        new MouseEvent(type, {bubbles: true, composed: true, clientX: rect.left + offset, clientY: rect.top + offset})
+      handle.dispatchEvent(mouse('mousedown', 119))
+      ce.dispatchEvent(mouse('mousemove', 60))
+      ce.dispatchEvent(mouse('mouseup', 60))
+
+      assert.equal(ce.querySelector('[name=width]').value, '60')
+      assert.equal(ce.querySelector('[name=height]').value, '60')
+    })
+
     it('fires a change event and updates input', async function () {
       const ce = document.querySelector('image-crop')
       const listener = new Promise(resolve => ce.addEventListener('image-crop-change', resolve))
