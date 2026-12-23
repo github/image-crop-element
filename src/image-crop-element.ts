@@ -69,10 +69,10 @@ function updateCropArea(event: TouchEvent | MouseEvent | KeyboardEvent) {
   const el = getShadowHost(target)
   if (!(el instanceof ImageCropElement)) return
 
-  const {box} = constructedElements.get(el) || {}
-  if (!box) return
+  const {box, image} = constructedElements.get(el) || {}
+  if (!box || !image) return
 
-  const rect = el.getBoundingClientRect()
+  const rect = image.getBoundingClientRect()
   let deltaX
   let deltaY
   let delta
